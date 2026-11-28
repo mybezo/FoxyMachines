@@ -47,6 +47,8 @@ public class HeadlessHorseman extends CustomBoss {
     public void onSpawn(@Nonnull LivingEntity spawned) {
         super.onSpawn(spawned);
 
+        spawned.setInvisible(true);
+
         CustomMob mob = CustomMob.getById("SKELETON_HORSE");
         SkeletonHorse horse = (SkeletonHorse) mob.spawn(spawned.getLocation());
         horse.setTamed(true);
@@ -115,11 +117,6 @@ public class HeadlessHorseman extends CustomBoss {
 
         Skeleton headlessHorseman = (Skeleton) entity;
         short pattern = PersistentDataAPI.getShort(entity, PATTERN_KEY);
-
-        // horsemen spawned by older versions were invisible, the rider must be visible
-        if (headlessHorseman.isInvisible()) {
-            headlessHorseman.setInvisible(false);
-        }
 
         if ((tick + 4) % 5 == 0) {
             headlessHorseman.setTarget(Utils.getNearbyPlayerInSurvival(headlessHorseman.getLocation(), 30, 20, 30));
