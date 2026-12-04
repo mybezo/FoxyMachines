@@ -1,5 +1,6 @@
 package me.gallowsdove.foxymachines.implementation.machines;
 
+import me.gallowsdove.foxymachines.utils.SpeedHook;
 import com.xzavier0722.mc.plugin.slimefun4.storage.util.StorageCacheUtils;
 import io.github.thebusybiscuit.slimefun4.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
@@ -216,6 +217,14 @@ public class ElectricGoldRefinery extends SlimefunItem implements EnergyNetCompo
     }
 
     /**
+     * The id used for machine-speed.yml: compressed machines (<id>_X<multiplier>) use the original machine.
+     */
+    @Nonnull
+    public String getSpeedId() {
+        return multiplier > 1 ? getId().replaceFirst("_X" + multiplier + "$", "") : getId();
+    }
+
+    /**
      * The energy per tick of one refining, the energy of an operation is this multiplied by its units.
      */
     public int getEnergyConsumption() {
@@ -271,6 +280,11 @@ public class ElectricGoldRefinery extends SlimefunItem implements EnergyNetCompo
 
     @Override
     public void preRegister() {
+        // compressed machines follow their original machine and are not listed on their own
+        if (multiplier <= 1) {
+            SpeedHook.register(getId());
+        }
+
         addItemHandler(new BlockTicker() {
 
             @Override
@@ -297,6 +311,8 @@ public class ElectricGoldRefinery extends SlimefunItem implements EnergyNetCompo
                 if (isChargeable()) {
                     // only the refinings in this operation use energy
                     int energy = Compressible.scale(getEnergyConsumption(), units.getOrDefault(b, 1), Integer.MAX_VALUE);
+                    // the energy per tick follows the speed, so the energy of one operation stays the same
+                    energy = SpeedHook.scaleEnergy(getSpeedId(), energy, getCapacity());
                     if (getCharge(b.getLocation()) < energy) {
                         return;
                     }
@@ -321,6 +337,10 @@ public class ElectricGoldRefinery extends SlimefunItem implements EnergyNetCompo
             MachineRecipe next = findNextRecipe(inv, StorageCacheUtils.getData(b.getLocation(), "gold_recipe"));
 
             if (next != null) {
+                // the duration follows the speed of machine-speed.yml (Slimefun fork)
+                MachineRecipe timed = new MachineRecipe(0, next.getInput(), next.getOutput());
+                timed.setTicks(SpeedHook.ticks(getSpeedId(), next.getTicks()));
+                next = timed;
                 processing.put(b, next);
                 progress.put(b, next.getTicks());
                 // the output holds one ingot per refining

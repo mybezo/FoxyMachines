@@ -1,5 +1,6 @@
 package me.gallowsdove.foxymachines.implementation.machines;
 
+import me.gallowsdove.foxymachines.utils.SpeedHook;
 import com.xzavier0722.mc.plugin.slimefun4.storage.util.StorageCacheUtils;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
@@ -166,6 +167,9 @@ public class ImprovementForge extends SlimefunItem implements EnergyNetComponent
 
     @Override
     public void preRegister() {
+        // the speed is set in machine-speed.yml of the Slimefun fork
+        SpeedHook.register(getId());
+
         addItemHandler(new BlockTicker() {
 
             @Override
@@ -190,11 +194,13 @@ public class ImprovementForge extends SlimefunItem implements EnergyNetComponent
                 ChestMenuUtils.updateProgressbar(inv, 22, timeleft, processing.get(b).getTicks(), getProgressBar());
 
                 if (isChargeable()) {
-                    if (getCharge(b.getLocation()) < getEnergyConsumption()) {
+                    // the energy per tick follows the speed, so the energy of one operation stays the same
+                    int energy = SpeedHook.scaleEnergy(getId(), getEnergyConsumption(), getCapacity());
+                    if (getCharge(b.getLocation()) < energy) {
                         return;
                     }
 
-                    removeCharge(b.getLocation(), getEnergyConsumption());
+                    removeCharge(b.getLocation(), energy);
                 }
                 progress.put(b, timeleft - 1);
             }
@@ -213,8 +219,11 @@ public class ImprovementForge extends SlimefunItem implements EnergyNetComponent
             MachineRecipe next = findNextRecipe(inv);
 
             if (next != null) {
-                processing.put(b, next);
-                progress.put(b, next.getTicks());
+                // the duration follows the speed of machine-speed.yml (Slimefun fork)
+                MachineRecipe timed = new MachineRecipe(0, next.getInput(), next.getOutput());
+                timed.setTicks(SpeedHook.ticks(getId(), next.getTicks()));
+                processing.put(b, timed);
+                progress.put(b, timed.getTicks());
             }
         }
     }

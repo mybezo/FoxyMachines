@@ -1,6 +1,6 @@
 # FoxyMachines
 
-A [Slimefun](https://github.com/Slimefun/Slimefun4) addon that adds machines, tools, weapons, armor, a sacrificial altar, quests and custom bosses.
+A [Slimefun](https://github.com/mybezo/Slimefun4-Gugu) addon that adds machines, tools, weapons, armor, a sacrificial altar, quests and custom bosses.
 
 Originally made by **GallowsDove**. This fork is fully translated to English and turns off the heavier features by default.
 
@@ -10,8 +10,8 @@ Originally made by **GallowsDove**. This fork is fully translated to English and
 | --- | --- |
 | Server | Paper 1.20.4 or newer |
 | Java | 17 or newer |
-| Slimefun | [SlimefunGuguProject Slimefun4](https://github.com/SlimefunGuguProject/Slimefun4) (2025.1+) |
-| GuizhanLibPlugin | Required, the plugin disables itself without it. [Download](https://50L.cc/gzlib) |
+| Slimefun | The [mybezo Slimefun edition](https://github.com/mybezo/Slimefun4-Gugu) ([latest build](https://github.com/mybezo/Slimefun4-Gugu/releases/tag/exp)); the machine speed needs it |
+| GuizhanLibPlugin | Required, the plugin disables itself without it. [Download](https://github.com/mybezo/GuizhanLibPlugin) |
 | AuraSkills | Optional, placed blocks from the Fill Wand are registered with it |
 
 ## Installation
@@ -70,6 +70,14 @@ A compressed machine combines several machines into one. They are configured in 
 - Energy use and energy capacity are multiplied, but an operation only uses energy for the ingots it refines.
 - Only the highest enabled multiplier is listed in the guide under **Foxy Machines > Compressed Items** (the button at the bottom of the menu) **> Machines**. The lower ones are still craftable.
 - Changes require a server restart. Missing options are added to the file automatically.
+
+## Machine speed
+
+The speed of the machines is set by the [mybezo Slimefun edition](https://github.com/mybezo/Slimefun4-Gugu), not by FoxyMachines: edit `plugins/Slimefun/machine-speed.yml` or use
+`/sf tick speed <machine id> <multiplier>` (`1` = default, `2` = twice as fast). It applies to the Improvement Forge, the
+Potion Mixer and the Electric Gold Refinery, and the compressed refineries use the speed of the original one. The energy per
+tick follows the speed, so the energy per operation stays the same, and no item is changed. On a Slimefun without this feature
+the machines run at their normal speed.
 
 ## Commands
 
