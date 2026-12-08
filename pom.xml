@@ -45,7 +45,7 @@
     </pluginRepositories>
 
     <build>
-        <finalName>${project.name}</finalName>
+        <finalName>SF_${project.name}</finalName>
         <defaultGoal>clean package</defaultGoal>
         <sourceDirectory>${basedir}/src/main/java</sourceDirectory>
 
