@@ -67,7 +67,7 @@ final class CompressedSetup {
         List<Entry> entries = entries();
 
         // add the missing options, existing values are kept
-        cfg.setDefaultValue("enabled", true);
+        cfg.setDefaultValue("enabled", false);
         for (int multiplier : MULTIPLIERS) {
             cfg.setDefaultValue("multipliers.x" + multiplier, true);
         }
